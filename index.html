@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romão Cred | Painel de Controle</title>
+    <style>
+        :root { 
+            --bg-main: #0d0d0d; 
+            --bg-card: #161616; 
+            --silver: #e0e0e0; 
+            --silver-dark: #8a8a8a; 
+            --accent-green: #2e7d32;
+            --accent-red: #c62828;
+            --accent-gold: #b3862b;
+            --accent-blue: #1565c0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', monospace, sans-serif; }
+        body { background: var(--bg-main); color: var(--silver); padding: 15px; font-size: 13px; }
+        
+        header { 
+            background: #000; padding: 20px; border: 1px solid #222; 
+            border-bottom: 3px solid var(--silver); margin-bottom: 20px;
+            text-align: center;
+        }
+        header h1 { font-size: 24px; letter-spacing: 4px; color: #fff; font-weight: 300; }
+        header h1 span { font-weight: 700; color: var(--silver); }
+        header p { color: var(--silver-dark); font-size: 11px; letter-spacing: 2px; margin-top: 5px; text-transform: uppercase; }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .card { background: var(--bg-card); padding: 15px; border: 1px solid #252525; border-radius: 4px; position: relative; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--silver-dark); }
+        .card.box-caixa::before { background: var(--accent-blue); }
+        .card label { font-size: 11px; color: var(--silver-dark); text-transform: uppercase; letter-spacing: 1px; display: block; }
+        .card span { color: #fff; font-size: 20px; font-weight: bold; display: block; margin-top: 8px; font-family: monospace; }
+        
+        .container { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+        @media(max-width: 950px) { .container { grid-template-columns: 1fr; } }
+        
+        .box { background: var(--bg-card); padding: 20px; border: 1px solid #252525; border-radius: 4px; margin-bottom: 20px; }
+        .box h2 { font-size: 13px; color: #fff; letter-spacing: 1px; border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 15px; text-transform: uppercase; }
+        
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; color: var(--silver-dark); margin-bottom: 4px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #333; background: #000; color: #fff; font-size: 13px; border-radius: 3px; }
+        .form-group input:focus { border-color: var(--silver); outline: none; }
+        
+        button { background: #fff; color: #000; padding: 10px 15px; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; border-radius: 3px; transition: 0.2s; }
+        button:hover { background: var(--silver-dark); color: #fff; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: #0a0a0a; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #222; }
+        th { background: #111; color: var(--silver-dark); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        tr:hover { background: #141414; cursor: pointer; }
+        tr.selected { background: #1f1f1f !important; border-left: 4px solid #fff; }
+        
+        .actions-panel { background: #111; padding: 15px; border: 1px solid #333; margin-top: 15px; border-radius: 4px; }
+        .actions-panel h3 { font-size: 12px; margin-bottom: 12px; color: #fff; border-bottom: 1px solid #222; padding-bottom: 4px; }
+        .panel-section { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #222; }
+        .inline-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .inline-actions input { padding: 8px; border: 1px solid #333; background: #000; color: #fff; border-radius: 3px; width: 120px; }
+
+        .btn-green { background: var(--accent-green); color: white; }
+        .btn-green:hover { background: #236126; }
+        .btn-gold { background: var(--accent-gold); color: white; }
+        .btn-gold:hover { background: #916c22; }
+        .btn-red { background: var(--accent-red); color: white; }
+        .btn-red:hover { background: #991f1f; }
+        .btn-blue { background: var(--accent-blue); color: white; }
+        .btn-blue:hover { background: #0d47a1; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>[%] <span>ROMÃO</span></h1>
+        <p>Empresa Simples de Crédito</p>
+    </header>
+
+    <!-- INDICADORES GERAIS -->
+    <div class="stats">
+        <div class="card box-caixa"><label>💵 Dinheiro em Caixa (Disponível)</label><span id="stat-caixa">R$ 0,00</span></div>
+        <div class="card"><label>📈 Total na Rua (Clientes)</label><span id="stat-invested">R$ 0,00</span></div>
+        <div class="card"><label>💰 Saldo de Retorno</label><span id="stat-return">R$ 0,00</span></div>
+        <div class="card"><label>📊 Lucro Previsto</label><span id="stat-profit">R$ 0,00</span></div>
+        <div class="card"><label>🎯 Margem Real</label><span id="stat-margin">0,00%</span></div>
+    </div>
+
+    <div class="container">
+        <div>
+            <!-- GESTÃO DO MONTANTE INTERNO -->
+            <div class="box" style="border: 1px solid #1565c0;">
+                <h2>⚙️ Movimentação de Caixa (Pessoal / Acertos)</h2>
+                <div class="inline-actions" style="margin-bottom: 10px;">
+                    <div>
+                        <label style="display:block; font-size:11px; margin-bottom:3px; color:var(--silver-dark)">Valor da Operação (R$)</label>
+                        <input type="number" id="caixa-val" step="0.01" placeholder="R$ 0,00" style="width:100%; padding:8px; background:#000; border:1px solid #333; color:#fff;">
+                    </div>
+                </div>
+                <div class="inline-actions">
+                    <button onclick="movimentarCaixa('aporte')" class="btn-blue">➕ Adicionar/Aporte (Acerto/Fundo)</button>
+                    <button onclick="movimentarCaixa('retirada')" class="btn-red">➖ Tirar p/ Uso Pessoal</button>
+                </div>
+            </div>
+
+            <!-- NOVO LANÇAMENTO DE CLIENTE -->
+            <div class="box">
+                <h2>📥 Registrar Operação de Crédito</h2>
+                <form id="loan-form">
+                    <div class="form-group">
+                        <label>Nome do Cliente / Identificação</label>
+                        <input type="text" id="client" placeholder="Ex: Cliente dos 9 Mil" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Capital Emprestado Líquido (R$)</label>
+                        <input type="number" id="amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor de Retorno (Com Juros Inclusos)</label>
+                        <input type="number" id="return-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estrutura e Cronograma de Parcelas</label>
+                        <input type="text" id="plan-text" placeholder="Ex: 90 parcelas diárias de 60" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Porcentagem de Multa Diária por Atraso (%)</label>
+                        <input type="number" id="late-rate" value="5" step="0.1">
+                    </div>
+                    <button type="submit" style="width: 100%;">Lançar Operação na Rede</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- CARTEIRA DE COBRANÇA ATIVA -->
+        <div class="box">
+            <h2>📑 Monitoramento de Ativos e Carteira</h2>
+            <table id="loan-table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Capital Inicial</th>
+                        <th>Saldo Restante</th>
+                        <th>Plano Atual de Pagamento</th>
+                        <th>Atraso</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <!-- PAINEL DINÂMICO DE OPERAÇÕES -->
+            <div class="actions-panel" id="panel-actions" style="display: none;">
+                <h3>⚙️ GESTÃO DINÂMICA: <span id="selected-client-name" style="color:var(--silver-dark);"></span></h3>
+                
+                <div class="panel-section">
+                    <label style="display:block; margin-bottom:5px; font-weight:bold;">Movimentação de Caixa Diária:</label>
+                    <div class="inline-actions">
+                        <button onclick="addLateDay()" class="btn-gold">+1 Dia de Atraso</button>
+                        <span style="color:#333;">|</span>
+                        <input type="number" id="abate-val" step="0.01" placeholder="R$ Recebido">
+                        <button onclick="applyAbate()" class="btn-green">Baixar Valor Pago</button>
+                    </div>
+                </div>
+
+                <div class="panel-section" style="background: #000; padding: 12px; border: 1px solid #222;">
+                    <label style="display:block; margin-bottom:8px; font-weight:bold; color:var(--silver-dark);">🔄 Repactuar / Mudar Forma de Pagamento no Mesmo Cliente:</label>
+                    <div class="inline-actions">
+                        <div>
+                            <label style="display:block; font-size:10px; color:#666;">Novo Saldo (R$)</label>
+                            <input type="number" id="new-balance" step="0.01">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:10px; color:#666;">Nova Descrição do Cronograma</label>
+                            <input type="text" id="new-plan-text" style="width:220px;">
+                        </div>
+                        <button onclick="reestruturarContrato()" style="background:#fff; color:#000;">Aplicar Mutação</button>
+                    </div>
+                </div>
+
+                <div class="inline-actions" style="justify-content: flex-end;">
+                    <button onclick="quitarLoan()" class="btn-red">Liquidar e Encerrar Contrato</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ENGENHARIA DE DADOS E CAIXA LOCAL
+        let items = JSON.parse(localStorage.getItem('romao_test_loans')) || [];
+        let saldoCaixa = parseFloat(localStorage.getItem('romao_test_caixa')) || 0;
+        let selectedId = null;
+
+        document.getElementById('loan-form').addEventListener('submit', function(e){
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const returnAmount = parseFloat(document.getElementById('return-amount').value);
+
+            if (amount > saldoCaixa) {
+                if(!confirm('Atenção: O valor deste empréstimo é maior do que o dinheiro disponível em caixa atualmente. Deseja continuar?')) return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                client: document.getElementById('client').value,
+                amount: amount,
+                returnAmount: returnAmount,
+                planText: document.getElementById('plan-text').value,
+                lateRate: parseFloat(document.getElementById('late-rate').value),
+                lateDays: 0
+            };
+
+            items.push(newItem);
+            saldoCaixa -= amount; 
+            saveAll();
+            this.reset();
+            document.getElementById('late-rate').value = "5";
+        });
+
+        function modificarCaixaDirect(valor, tipo) {
+            if(tipo === 'aporte') {
+                saldoCaixa += valor;
+            } else if (tipo === 'retirada') {
+                saldoCaixa -= valor;
+            }
+            saveAll();
+        }
+
+        function movimentarCaixa(tipo) {
+            const valInput = document.getElementById('caixa-val');
+            const valor = parseFloat(valInput.value);
+            
+            if(isNaN(valor) || valor <= 0) {
+                alert('Digite um valor válido.');
+                return;
+            }
+
+            if(tipo === 'aporte') {
+                saldoCaixa += valor;
+            } else if (tipo === 'retirada') {
+                if(valor > saldoCaixa && !confirm('A retirada é maior que o saldo em caixa. Prosseguir?')) return;
+                saldoCaixa -= valor;
+            }
+
+            valInput.value = '';
+            saveAll();
+        }
+
+        function saveAll() {
+            localStorage.setItem('romao_test_loans', JSON.stringify(items));
+            localStorage.setItem('romao_test_caixa', saldoCaixa.toString());
+            render();
+        }
+
+        function render() {
+            const tbody = document.querySelector('#loan-table tbody');
+            tbody.innerHTML = '';
+            let tInvested = 0, tReturn = 0, tProfit = 0;
+
+            items.forEach(item => {
+                tInvested += item.amount;
+                tReturn += item.returnAmount;
+                tProfit += (item.returnAmount - item.amount);
+
+                const tr = document.createElement('tr');
+                if(item.id === selectedId) tr.className = 'selected';
+                
+                tr.onclick = () => selectItem(item.id, item.client, item.returnAmount, item.planText);
+
+                tr.innerHTML = `
+                    <td><strong>${item.client}</strong></td>
+                    <td>R$ ${item.amount.toFixed(2)}</td>
+                    <td style="color:#fff; font-weight:bold;">R$ ${item.returnAmount.toFixed(2)}</td>
+                    <td style="color:var(--silver-dark);">${item.planText}</td>
+                    <td style="color:${item.lateDays > 0 ? 'var(--accent-red)':'var(--silver-dark)'}; font-weight:bold;">${item.lateDays}d</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('stat-caixa').innerText = `R$ ${saldoCaixa.toFixed(2)}`;
+            document.getElementById('stat-invested').innerText = `R$ ${tInvested.toFixed(2)}`;
+            document.getElementById('stat-return').innerText = `R$ ${tReturn.toFixed(2)}`;
+            document.getElementById('stat-profit').innerText = `R$ ${tProfit.toFixed(2)}`;
+            const tMargin = tInvested > 0 ? (tProfit / tInvested) * 100 : 0;
+            document.getElementById('stat-margin').innerText = `${tMargin.toFixed(2)}%`;
+            
+            if(!selectedId) document.getElementById('panel-actions').style.display = 'none';
+        }
+
+        function selectItem(id, name, currentBalance, planText) {
+            selectedId = id;
+            document.getElementById('selected-client-name').innerText = name;
+            document.getElementById('new-balance').value = currentBalance.toFixed(2);
+            document.getElementById('new-plan-text').value = planText;
+            document.getElementById('panel-actions').style.display = 'block';
+            
+            const rows = document.querySelectorAll('#loan-table tbody tr');
+            items.forEach((item, idx) => {
+                if(item.id === id) rows[idx].className = 'selected';
+                else rows[idx].className = '';
+            });
+        }
+
+        function addLateDay() {
+            const item = items.find(i => i.id === selectedId);
+            if(item) {
+                item.lateDays += 1;
+                const dailyFine = item.amount * (item.lateRate / 100);
+                item.returnAmount += dailyFine;
+                saveAll();
+                document.getElementById('new-balance').value = item.returnAmount.toFixed(2);
+            }
+        }
+
+        function applyAbate() {
+            const value = parseFloat(document.getElementById('abate-val').value);
+            if(!value || value <= 0) return;
+            const item = items.find(i => i.id === selectedId);
+            if(item) {
+                item.returnAmount -= value; 
+                saldoCaixa += value; 
+                if(item.returnAmount < 0) item.returnAmount = 0;
+                document.getElementById('abate-val').value = '';
+                saveAll();
+                document.getElementById('new-balance').value = item.returnAmount.toFixed(2);
+            }
+        }
+
+        function reestruturarContrato() {
+            const item = items.find(i => i.id === selectedId);
+            const newBal = parseFloat(document.getElementById('new-balance').value);
+            const newPlan = document.getElementById('new-plan-text').value;
+
+            if(item && !isNaN(newBal)) {
+                item.returnAmount = newBal;
+                item.planText = newPlan;
+                saveAll();
+            }
+        }
+
+        function quitarLoan() {
+            if(confirm('Deseja realmente dar baixa e encerrar o contrato deste cliente?')) {
+                items = items.filter(i => i.id !== selectedId);
+                selectedId = null;
+                saveAll();
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
